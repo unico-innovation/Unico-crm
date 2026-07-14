@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>UNICO CRM — Lead, Pipeline &amp; Supply Console</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B1F24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="UNICO CRM">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B1F24">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="UNICO CRM">
+<link rel="icon" href="icon-192.png" type="image/png">
+<style>
+  :root{
+    --bg: #1B1F24;
+    --panel: #242A32;
+    --panel-2: #2A313A;
+    --border: #363F4A;
+    --text: #EDEFF2;
+    --muted: #8B96A3;
+    --amber: #F0A429;
+    --amber-dim: #7A5A22;
+    --teal: #2FB7A3;
+    --red: #E1595A;
+    --blue: #5B9DD9;
+    --mono: "Consolas","Cascadia Mono","Courier New",monospace;
+    --disp: "Bahnschrift","Segoe UI Semibold","Segoe UI",sans-serif;
+    --body: "Segoe UI","Segoe UI Semibold",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0) 0 0/22px 22px,
+      var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    font-size:14px;
+  }
+  .app{display:flex; min-height:100vh;}
+
+  /* SIDEBAR */
+  .sidebar{
+    width:220px; flex:none;
+    background:linear-gradient(180deg,#20252B,#191D22);
+    border-right:1px solid var(--border);
+    display:flex; flex-direction:column;
+    padding:18px 0;
+  }
+  .brand{
+    padding:0 18px 18px 18px; border-bottom:1px solid var(--border); margin-bottom:10px;
+  }
+  .brand .mark{
+    font-family:var(--disp); font-weight:700; font-size:19px; letter-spacing:0.5px; color:var(--amber);
+  }
+  .brand .sub{
+    font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; margin-top:2px;
+  }
+  .nav{list-style:none; margin:0; padding:0;}
+  .nav li{margin:0;}
+  .nav button{
+    width:100%; text-align:left; background:none; border:none; color:var(--muted);
+    padding:11px 18px; font-family:var(--disp); font-size:13.5px; letter-spacing:0.3px;
+    cursor:pointer; border-left:3px solid transparent; display:flex; align-items:center; gap:10px;
+  }
+  .nav button .tick{font-family:var(--mono); font-size:11px; color:var(--border);}
+  .nav button:hover{color:var(--text); background:rgba(255,255,255,0.03);}
+  .nav button.active{color:var(--amber); border-left-color:var(--amber); background:rgba(240,164,41,0.07);}
+  .nav button.active .tick{color:var(--amber);}
+  .sidebar-foot{
+    margin-top:auto; padding:14px 18px 4px 18px; border-top:1px solid var(--border);
+    font-family:var(--mono); font-size:10px; color:var(--muted); line-height:1.6;
+  }
+
+  /* MAIN */
+  .main{flex:1; min-width:0; padding:26px 32px 60px 32px;}
+  .topbar{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:22px; flex-wrap:wrap; gap:10px;}
+  .topbar h1{font-family:var(--disp); font-size:22px; margin:0; letter-spacing:0.3px;}
+  .topbar .scale{font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:1px;}
+  .scale span{color:var(--teal);}
+
+  .panel{
+    background:var(--panel); border:1px solid var(--border); border-radius:3px;
+    padding:18px 20px; margin-bottom:18px;
+  }
+  .panel-title{
+    font-family:var(--disp); font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted);
+    margin:0 0 14px 0; padding-bottom:8px; border-bottom:1px dashed var(--border);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+
+  /* DASHBOARD GAUGES */
+  .gauge-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-bottom:18px;}
+  .gauge{
+    background:var(--panel); border:1px solid var(--border); border-radius:3px; padding:16px;
+    position:relative; overflow:hidden;
+  }
+  .gauge::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:2px; background:var(--amber);
+  }
+  .gauge.low::before{background:var(--red);}
+  .gauge.ok::before{background:var(--teal);}
+  .gauge .label{font-family:var(--mono); font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;}
+  .gauge .value{font-family:var(--disp); font-size:28px; margin-top:6px; color:var(--text);}
+  .gauge .value small{font-family:var(--mono); font-size:13px; color:var(--muted); font-weight:400;}
+  .gauge .note{font-family:var(--mono); font-size:10.5px; color:var(--teal); margin-top:4px;}
+  .gauge .note.warn{color:var(--red);}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{
+    text-align:left; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.8px;
+    color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  td{padding:9px 10px; border-bottom:1px solid rgba(255,255,255,0.04); vertical-align:middle;}
+  tr:hover td{background:rgba(255,255,255,0.02);}
+  .num{font-family:var(--mono);}
+
+  .btn{
+    font-family:var(--disp); font-size:12.5px; letter-spacing:0.3px; padding:8px 14px;
+    background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:3px;
+    cursor:pointer;
+  }
+  .btn:hover{border-color:var(--amber); color:var(--amber);}
+  .btn.primary{background:var(--amber); border-color:var(--amber); color:#1B1F24; font-weight:700;}
+  .btn.primary:hover{background:#FFB94D; color:#1B1F24;}
+  .btn.danger:hover{border-color:var(--red); color:var(--red);}
+  .btn.small{padding:4px 9px; font-size:11px;}
+  .btn.ghost{background:none;}
+
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px;}
+  input,select,textarea{
+    background:#1D2228; border:1px solid var(--border); color:var(--text); border-radius:3px;
+    padding:8px 10px; font-family:var(--body); font-size:13px;
+  }
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--amber);}
+  .search{min-width:220px;}
+
+  .badge{
+    font-family:var(--mono); font-size:10.5px; padding:2px 8px; border-radius:20px; letter-spacing:0.5px;
+    display:inline-block; border:1px solid transparent;
+  }
+  .badge.new{background:rgba(91,157,217,0.15); color:var(--blue); border-color:rgba(91,157,217,0.35);}
+  .badge.qualified{background:rgba(240,164,41,0.15); color:var(--amber); border-color:rgba(240,164,41,0.35);}
+  .badge.tech{background:rgba(47,183,163,0.15); color:var(--teal); border-color:rgba(47,183,163,0.35);}
+  .badge.quote{background:rgba(240,164,41,0.25); color:#FFC96B; border-color:rgba(240,164,41,0.4);}
+  .badge.negotiation{background:rgba(225,89,90,0.15); color:#FF9D9D; border-color:rgba(225,89,90,0.35);}
+  .badge.won{background:rgba(47,183,163,0.25); color:#7CE8D6; border-color:rgba(47,183,163,0.5);}
+  .badge.lost{background:rgba(255,255,255,0.06); color:var(--muted); border-color:var(--border);}
+  .badge.low{background:rgba(225,89,90,0.15); color:var(--red); border-color:rgba(225,89,90,0.35);}
+  .badge.ok{background:rgba(47,183,163,0.15); color:var(--teal); border-color:rgba(47,183,163,0.35);}
+
+  /* PIPELINE BOARD */
+  .board{display:flex; gap:12px; overflow-x:auto; padding-bottom:10px;}
+  .col{
+    background:var(--panel); border:1px solid var(--border); border-radius:3px;
+    min-width:230px; flex:1; display:flex; flex-direction:column; max-height:74vh;
+  }
+  .col-head{
+    padding:10px 12px; border-bottom:1px dashed var(--border); font-family:var(--disp); font-size:12px;
+    text-transform:uppercase; letter-spacing:0.8px; display:flex; justify-content:space-between; color:var(--text);
+  }
+  .col-head .count{font-family:var(--mono); color:var(--muted); font-size:11px;}
+  .col-body{padding:10px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;}
+  .card{
+    background:var(--panel-2); border:1px solid var(--border); border-left:3px solid var(--amber);
+    border-radius:3px; padding:10px 11px; cursor:grab; font-size:12.5px;
+  }
+  .card:active{cursor:grabbing;}
+  .card .co{font-family:var(--disp); font-size:13px; color:var(--text);}
+  .card .meta{font-family:var(--mono); font-size:10.5px; color:var(--muted); margin-top:4px;}
+  .card .val{font-family:var(--mono); font-size:12px; color:var(--teal); margin-top:6px;}
+  .card.dragging{opacity:0.4;}
+  .col-body.dragover{background:rgba(240,164,41,0.06);}
+
+  /* MODAL */
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,12,14,0.65); display:none;
+    align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--panel); border:1px solid var(--border); border-radius:4px; width:520px; max-width:100%;
+    max-height:88vh; overflow-y:auto; padding:22px 24px;
+  }
+  .modal h2{font-family:var(--disp); font-size:16px; margin:0 0 16px 0; letter-spacing:0.3px;}
+  .field{margin-bottom:12px;}
+  .field label{
+    display:block; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.8px;
+    color:var(--muted); margin-bottom:5px;
+  }
+  .field input, .field select, .field textarea{width:100%;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:18px; padding-top:14px; border-top:1px dashed var(--border);}
+
+  .empty{
+    text-align:center; padding:40px 20px; color:var(--muted); font-family:var(--mono); font-size:12px;
+  }
+  .toast{
+    position:fixed; bottom:20px; right:20px; background:var(--panel-2); border:1px solid var(--amber);
+    color:var(--text); padding:11px 18px; border-radius:3px; font-family:var(--mono); font-size:12px;
+    z-index:99; display:none;
+  }
+  .toast.show{display:block;}
+  ::-webkit-scrollbar{width:9px; height:9px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--border); border-radius:5px;}
+  .rowbtns{display:flex; gap:6px;}
+  @media (max-width:760px){
+    .app{flex-direction:column;}
+    .sidebar{
+      width:100%; order:2; position:fixed; bottom:0; left:0; right:0; z-index:40;
+      padding:0; border-right:none; border-top:1px solid var(--border); height:58px;
+      background:linear-gradient(180deg,#20252B,#191D22);
+    }
+    .brand, .sidebar-foot{display:none;}
+    .nav{display:flex; width:100%; height:100%; margin:0; padding:0;}
+    .nav li{flex:1; list-style:none;}
+    .nav button{
+      flex-direction:column; height:100%; width:100%; padding:6px 2px; border-left:none;
+      border-top:3px solid transparent; align-items:center; justify-content:center; gap:2px;
+    }
+    .nav button .label{font-size:9.5px; white-space:nowrap;}
+    .nav button.active{border-left:none; border-top-color:var(--amber);}
+    .nav button .tick{display:none;}
+    .main{padding:16px 14px 76px 14px; order:1;}
+    .topbar{flex-direction:column; align-items:flex-start;}
+    .topbar h1{font-size:19px;}
+    .grid2{grid-template-columns:1fr;}
+    .modal{width:100%; padding:18px; border-radius:0; max-height:100vh; height:100%;}
+    .overlay{padding:0;}
+    table{font-size:12px;}
+    th,td{padding:7px 6px;}
+    .panel{padding:14px; overflow-x:auto;}
+    .panel table{min-width:640px;}
+    .gauge-row{grid-template-columns:repeat(2,1fr);}
+    .board{gap:10px;}
+    .col{min-width:200px;}
+    input,select,textarea{font-size:16px;} /* prevents iOS auto-zoom on focus */
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark">UNICO CRM</div>
+      <div class="sub">Presales &amp; Ops Console</div>
+    </div>
+    <ul class="nav">
+      <li><button data-view="dashboard" class="active"><span class="tick">01</span><span class="label">Dashboard</span></button></li>
+      <li><button data-view="leads"><span class="tick">02</span><span class="label">Leads</span></button></li>
+      <li><button data-view="pipeline"><span class="tick">03</span><span class="label">Pipeline</span></button></li>
+      <li><button data-view="supply"><span class="tick">04</span><span class="label">Supply</span></button></li>
+      <li><button data-view="finance"><span class="tick">05</span><span class="label">Finance</span></button></li>
+      <li><button data-view="invoices"><span class="tick">06</span><span class="label">Invoices</span></button></li>
+      <li><button data-view="data"><span class="tick">07</span><span class="label">Backup</span></button></li>
+    </ul>
+    <div class="sidebar-foot" id="sidebarFoot">
+      DATA STORED LOCALLY<br>ON THIS BROWSER · NO<br>CLOUD SYNC
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view" id="view-dashboard">
+      <div class="topbar">
+        <h1>Dashboard</h1>
+        <div class="scale">STATUS <span id="clock"></span></div>
+      </div>
+      <div class="gauge-row" id="gaugeRow"></div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Profit &amp; Loss (based on Paid invoices)</span></div>
+        <div id="plBreakdown"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Pipeline Value by Stage</span></div>
+        <div id="stageBars"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Low Stock Alerts</span></div>
+        <div id="lowStockList"></div>
+      </div>
+    </div>
+
+    <!-- LEADS -->
+    <div class="view" id="view-leads" style="display:none;">
+      <div class="topbar">
+        <h1>Leads</h1>
+        <div class="scale">TOTAL <span id="leadCountTop">0</span></div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <input class="search" id="leadSearch" placeholder="Search company, contact, sector...">
+          <select id="leadSectorFilter">
+            <option value="">All Sectors</option>
+            <option>Power</option><option>Steel</option><option>Refinery</option><option>Petrochemical</option><option>Other</option>
+          </select>
+          <button class="btn primary" id="addLeadBtn">+ New Lead</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Company</th><th>Contact</th><th>Sector</th><th>Product Interest</th><th>Source</th><th>Status</th><th></th>
+          </tr></thead>
+          <tbody id="leadsTbody"></tbody>
+        </table>
+        <div class="empty" id="leadsEmpty" style="display:none;">No leads yet. Add your first lead to start tracking.</div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="view" id="view-pipeline" style="display:none;">
+      <div class="topbar">
+        <h1>Sales Pipeline</h1>
+        <div class="scale">OPEN VALUE <span id="pipelineTotalTop">₹0</span></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="addDealBtn">+ New Deal</button>
+        <span class="scale" style="margin-left:6px;">drag cards between stages to update</span>
+      </div>
+      <div class="board" id="board"></div>
+    </div>
+
+    <!-- SUPPLY -->
+    <div class="view" id="view-supply" style="display:none;">
+      <div class="topbar">
+        <h1>Supply &amp; Inventory</h1>
+        <div class="scale">SKUs <span id="skuCountTop">0</span></div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <input class="search" id="supplySearch" placeholder="Search product, supplier...">
+          <button class="btn primary" id="addSupplyBtn">+ New Item</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Product / SKU</th><th>Supplier</th><th>Stock</th><th>Reorder Lvl</th><th>Unit Cost</th><th>Status</th><th></th>
+          </tr></thead>
+          <tbody id="supplyTbody"></tbody>
+        </table>
+        <div class="empty" id="supplyEmpty" style="display:none;">No inventory items yet.</div>
+      </div>
+    </div>
+
+    <!-- FINANCE -->
+    <div class="view" id="view-finance" style="display:none;">
+      <div class="topbar">
+        <h1>Finance</h1>
+        <div class="scale">TOTAL MARGIN <span id="marginTotalTop">₹0</span> · TOTAL EXPENSES <span id="expenseTotalTop">₹0</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Deal Margins</span></div>
+        <table>
+          <thead><tr>
+            <th>Company</th><th>Stage</th><th>Sale Value</th><th>Cost</th><th>Margin</th><th>Margin %</th><th></th>
+          </tr></thead>
+          <tbody id="marginTbody"></tbody>
+        </table>
+        <div class="empty" id="marginEmpty" style="display:none;">No deals in the pipeline yet — add deals to track margin.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Expenses (incl. Travel)</span></div>
+        <div class="toolbar">
+          <input class="search" id="expenseSearch" placeholder="Search description, deal, person...">
+          <select id="expenseCategoryFilter">
+            <option value="">All Categories</option>
+            <option>Travel</option><option>Site Visit</option><option>Client Meeting</option>
+            <option>Office</option><option>Marketing</option><option>Other</option>
+          </select>
+          <button class="btn primary" id="addExpenseBtn">+ New Expense</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Date</th><th>Category</th><th>Description</th><th>Route</th><th>Linked Deal</th><th>Person</th><th>Amount</th><th></th>
+          </tr></thead>
+          <tbody id="expenseTbody"></tbody>
+        </table>
+        <div class="empty" id="expenseEmpty" style="display:none;">No expenses logged yet.</div>
+      </div>
+    </div>
+
+    <!-- INVOICES -->
+    <div class="view" id="view-invoices" style="display:none;">
+      <div class="topbar">
+        <h1>Invoices</h1>
+        <div class="scale">OUTSTANDING <span id="invoiceOutstandingTop">₹0</span></div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <input class="search" id="invoiceSearch" placeholder="Search invoice #, company...">
+          <select id="invoiceStatusFilter">
+            <option value="">All Statuses</option>
+            <option>Draft</option><option>Sent</option><option>Paid</option><option>Overdue</option><option>Cancelled</option>
+          </select>
+          <button class="btn primary" id="addInvoiceBtn">+ New Invoice</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Invoice #</th><th>Company</th><th>Issue Date</th><th>Due Date</th><th>Amount</th><th>Status</th><th></th>
+          </tr></thead>
+          <tbody id="invoiceTbody"></tbody>
+        </table>
+        <div class="empty" id="invoiceEmpty" style="display:none;">No invoices yet.</div>
+      </div>
+    </div>
+
+    <!-- DATA -->
+    <div class="view" id="view-data" style="display:none;">
+      <div class="topbar"><h1>Backup / Restore</h1></div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Cloud Sync (Google Sheet)</span></div>
+        <p style="color:var(--muted); font-size:13px; margin-top:0;">Connect this CRM to a shared Google Sheet so everyone on the team sees the same leads, deals, and inventory. Requires a one-time setup — see the guide link below.</p>
+        <div class="grid2">
+          <div class="field"><label>Web App URL</label><input id="cloudUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          <div class="field"><label>Access Token</label><input id="cloudToken" placeholder="the token you set in the script"></div>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="cloudConnectBtn">Connect &amp; Load</button>
+          <button class="btn" id="cloudSyncNowBtn">Sync Now</button>
+          <button class="btn ghost" id="cloudDisconnectBtn">Disconnect</button>
+        </div>
+        <div id="cloudStatus" style="font-family:var(--mono); font-size:11.5px; color:var(--teal); margin-top:6px;">Not connected — data is local to this browser only.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Export</span></div>
+        <p style="color:var(--muted); font-size:13px; margin-top:0;">Download all leads, deals, and inventory as a JSON backup file. Keep this safe — it's the only copy outside this browser.</p>
+        <button class="btn primary" id="exportBtn">Download Backup (.json)</button>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>Restore</span></div>
+        <p style="color:var(--muted); font-size:13px; margin-top:0;">Restoring replaces all current data in this browser with the contents of the backup file.</p>
+        <input type="file" id="importFile" accept="application/json">
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>Reset</span></div>
+        <p style="color:var(--muted); font-size:13px; margin-top:0;">Erase all data on this device and start fresh. This cannot be undone — export a backup first.</p>
+        <button class="btn danger" id="resetBtn">Erase All Data</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="leadModal">
+  <div class="modal">
+    <h2 id="leadModalTitle">New Lead</h2>
+    <input type="hidden" id="leadId">
+    <div class="grid2">
+      <div class="field"><label>Company</label><input id="leadCompany"></div>
+      <div class="field"><label>Contact Person</label><input id="leadContact"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Phone</label><input id="leadPhone"></div>
+      <div class="field"><label>Email</label><input id="leadEmail"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Sector</label>
+        <select id="leadSector"><option>Power</option><option>Steel</option><option>Refinery</option><option>Petrochemical</option><option>Other</option></select>
+      </div>
+      <div class="field"><label>Source</label>
+        <select id="leadSource"><option>Referral</option><option>Website</option><option>Exhibition</option><option>Cold Outreach</option><option>EPC Partner</option><option>Existing Client</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Product Interest</label><input id="leadProduct" placeholder="e.g. Vibration Monitoring System, BeltGuard Pro"></div>
+    <div class="field"><label>Status</label>
+      <select id="leadStatus"><option>New</option><option>Contacted</option><option>Qualified</option><option>Not Interested</option></select>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="leadNotes" rows="3"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="leadCancel">Cancel</button>
+      <button class="btn danger ghost" id="leadDelete" style="display:none;">Delete</button>
+      <button class="btn primary" id="leadSave">Save Lead</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="dealModal">
+  <div class="modal">
+    <h2 id="dealModalTitle">New Deal</h2>
+    <input type="hidden" id="dealId">
+    <div class="grid2">
+      <div class="field"><label>Company</label><input id="dealCompany"></div>
+      <div class="field"><label>Contact Person</label><input id="dealContact"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Deal Value (₹)</label><input id="dealValue" type="number" min="0"></div>
+      <div class="field"><label>Cost to UNICO (₹)</label><input id="dealCost" type="number" min="0" placeholder="hardware, install, travel etc."></div>
+    </div>
+    <div class="field"><label>Stage</label>
+      <select id="dealStage">
+        <option>New Inquiry</option><option>Qualified</option><option>Technical Discussion</option>
+        <option>Quotation Sent</option><option>Negotiation</option><option>PO Received</option><option>Lost</option>
+      </select>
+    </div>
+    <div class="field"><label>Product / Scope</label><input id="dealProduct" placeholder="e.g. 12x VMS sensors + install"></div>
+    <div class="field"><label>Expected Close Date</label><input id="dealClose" type="date"></div>
+    <div class="field"><label>Notes</label><textarea id="dealNotes" rows="3"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="dealCancel">Cancel</button>
+      <button class="btn danger ghost" id="dealDelete" style="display:none;">Delete</button>
+      <button class="btn primary" id="dealSave">Save Deal</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="supplyModal">
+  <div class="modal">
+    <h2 id="supplyModalTitle">New Inventory Item</h2>
+    <input type="hidden" id="supplyId">
+    <div class="field"><label>Product / SKU Name</label><input id="supplyName" placeholder="e.g. Vibration Sensor VS-200"></div>
+    <div class="field"><label>Supplier</label><input id="supplySupplier"></div>
+    <div class="grid2">
+      <div class="field"><label>Current Stock</label><input id="supplyStock" type="number" min="0"></div>
+      <div class="field"><label>Reorder Level</label><input id="supplyReorder" type="number" min="0"></div>
+    </div>
+    <div class="field"><label>Unit Cost (₹)</label><input id="supplyCost" type="number" min="0"></div>
+    <div class="field"><label>Notes</label><textarea id="supplyNotes" rows="2"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="supplyCancel">Cancel</button>
+      <button class="btn danger ghost" id="supplyDelete" style="display:none;">Delete</button>
+      <button class="btn primary" id="supplySave">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="expenseModal">
+  <div class="modal">
+    <h2 id="expenseModalTitle">New Expense</h2>
+    <input type="hidden" id="expenseId">
+    <div class="grid2">
+      <div class="field"><label>Date</label><input id="expenseDate" type="date"></div>
+      <div class="field"><label>Category</label>
+        <select id="expenseCategory">
+          <option>Travel</option><option>Site Visit</option><option>Client Meeting</option>
+          <option>Office</option><option>Marketing</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Description</label><input id="expenseDesc" placeholder="e.g. Site visit to client plant for VMS installation"></div>
+    <div class="grid2">
+      <div class="field"><label>From (travel only)</label><input id="expenseFrom" placeholder="e.g. Ghaziabad"></div>
+      <div class="field"><label>To (travel only)</label><input id="expenseTo" placeholder="e.g. Jamshedpur"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Mode of Travel</label>
+        <select id="expenseMode">
+          <option value="">N/A</option><option>Flight</option><option>Train</option><option>Cab / Taxi</option>
+          <option>Own Vehicle</option><option>Bus</option><option>Hotel / Lodging</option><option>Food</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Amount (₹)</label><input id="expenseAmount" type="number" min="0"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Linked Deal (optional)</label>
+        <select id="expenseDeal"><option value="">— none —</option></select>
+      </div>
+      <div class="field"><label>Person</label><input id="expensePerson" placeholder="who incurred this expense"></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="expenseNotes" rows="2"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="expenseCancel">Cancel</button>
+      <button class="btn danger ghost" id="expenseDelete" style="display:none;">Delete</button>
+      <button class="btn primary" id="expenseSave">Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="invoiceModal">
+  <div class="modal">
+    <h2 id="invoiceModalTitle">New Invoice</h2>
+    <input type="hidden" id="invoiceId">
+    <div class="grid2">
+      <div class="field"><label>Invoice Number</label><input id="invoiceNumber"></div>
+      <div class="field"><label>Linked Deal (optional)</label>
+        <select id="invoiceDeal"><option value="">— none —</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Company</label><input id="invoiceCompany"></div>
+    <div class="grid2">
+      <div class="field"><label>Issue Date</label><input id="invoiceDate" type="date"></div>
+      <div class="field"><label>Due Date</label><input id="invoiceDue" type="date"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Amount (₹)</label><input id="invoiceAmount" type="number" min="0"></div>
+      <div class="field"><label>Status</label>
+        <select id="invoiceStatus"><option>Draft</option><option>Sent</option><option>Paid</option><option>Overdue</option><option>Cancelled</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Paid Date (if Paid)</label><input id="invoicePaidDate" type="date"></div>
+    <div class="field"><label>Notes</label><textarea id="invoiceNotes" rows="2"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="invoiceCancel">Cancel</button>
+      <button class="btn danger ghost" id="invoiceDelete" style="display:none;">Delete</button>
+      <button class="btn primary" id="invoiceSave">Save Invoice</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- STORAGE ---------- */
+const STORE_KEY = "unico_crm_data_v1";
+const CLOUD_KEY = "unico_crm_cloud_cfg_v1";
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const d = JSON.parse(raw); if(!d.expenses) d.expenses=[]; if(!d.invoices) d.invoices=[]; return d; }
+  }catch(e){}
+  return { leads: [], deals: [], supply: [], expenses: [], invoices: [] };
+}
+function loadCloudConfig(){
+  try{
+    const raw = localStorage.getItem(CLOUD_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { url:'', token:'' };
+}
+let DB = loadData();
+let CLOUD = loadCloudConfig();
+let cloudPollTimer = null;
+
+function saveData(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+  render();
+  if(CLOUD.url) pushToCloud();
+}
+
+function setSyncStatus(msg, ok){
+  const el=document.getElementById('cloudStatus');
+  if(el){ el.textContent=msg; el.style.color = ok===false? 'var(--red)' : 'var(--teal)'; }
+  const foot=document.getElementById('sidebarFoot');
+  if(foot){
+    foot.innerHTML = CLOUD.url
+      ? 'CLOUD SYNC ACTIVE<br>'+msg
+      : 'DATA STORED LOCALLY<br>ON THIS BROWSER · NO<br>CLOUD SYNC';
+  }
+}
+
+async function pushToCloud(){
+  if(!CLOUD.url) return;
+  try{
+    const res = await fetch(CLOUD.url, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ token: CLOUD.token, data: DB })
+    });
+    const json = await res.json();
+    if(json.error){ setSyncStatus('Cloud error: '+json.error, false); return; }
+    setSyncStatus('Synced to cloud '+new Date().toLocaleTimeString(), true);
+  }catch(e){
+    setSyncStatus('Push failed — check the Web App URL / connection', false);
+  }
+}
+
+async function pullFromCloud(silent){
+  if(!CLOUD.url) return;
+  try{
+    const res = await fetch(CLOUD.url+'?token='+encodeURIComponent(CLOUD.token));
+    const json = await res.json();
+    if(json.error){ setSyncStatus('Cloud error: '+json.error, false); return; }
+    DB = { leads: json.leads||[], deals: json.deals||[], supply: json.supply||[], expenses: json.expenses||[], invoices: json.invoices||[] };
+    localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+    render();
+    setSyncStatus('Synced '+new Date().toLocaleTimeString(), true);
+  }catch(e){
+    setSyncStatus('Cloud unreachable — showing last local copy', false);
+  }
+}
+
+function startCloudPolling(){
+  if(cloudPollTimer) clearInterval(cloudPollTimer);
+  if(CLOUD.url){ cloudPollTimer = setInterval(()=>pullFromCloud(true), 20000); }
+}
+
+document.getElementById('cloudUrl').value = CLOUD.url||'';
+document.getElementById('cloudToken').value = CLOUD.token||'';
+document.getElementById('cloudConnectBtn').addEventListener('click', async ()=>{
+  const url = document.getElementById('cloudUrl').value.trim();
+  const token = document.getElementById('cloudToken').value.trim();
+  if(!url){ toast('Enter the Web App URL first'); return; }
+  CLOUD = { url, token };
+  localStorage.setItem(CLOUD_KEY, JSON.stringify(CLOUD));
+  setSyncStatus('Connecting...');
+  await pullFromCloud();
+  startCloudPolling();
+  toast('Connected to cloud sheet');
+});
+document.getElementById('cloudSyncNowBtn').addEventListener('click', ()=>{
+  if(!CLOUD.url){ toast('Connect a Web App URL first'); return; }
+  pullFromCloud();
+});
+document.getElementById('cloudDisconnectBtn').addEventListener('click', ()=>{
+  CLOUD = { url:'', token:'' };
+  localStorage.removeItem(CLOUD_KEY);
+  if(cloudPollTimer) clearInterval(cloudPollTimer);
+  document.getElementById('cloudUrl').value=''; document.getElementById('cloudToken').value='';
+  setSyncStatus('Not connected — data is local to this browser only.');
+  toast('Disconnected from cloud');
+});
+
+if(CLOUD.url){ setSyncStatus('Loading from cloud...'); pullFromCloud().then(startCloudPolling); }
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+function inr(n){ n=Number(n)||0; return '₹'+n.toLocaleString('en-IN'); }
+
+/* ---------- NAV ---------- */
+document.querySelectorAll('.nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.view').forEach(v=>v.style.display='none');
+    document.getElementById('view-'+btn.dataset.view).style.display='block';
+    render();
+  });
+});
+function clock(){
+  const d=new Date();
+  document.getElementById('clock').textContent = d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+clock(); setInterval(clock,30000);
+
+/* ---------- LEADS ---------- */
+const leadModal=document.getElementById('leadModal');
+document.getElementById('addLeadBtn').addEventListener('click',()=>openLeadModal());
+document.getElementById('leadCancel').addEventListener('click',()=>leadModal.classList.remove('show'));
+function openLeadModal(lead){
+  document.getElementById('leadModalTitle').textContent = lead? 'Edit Lead':'New Lead';
+  document.getElementById('leadId').value = lead? lead.id:'';
+  document.getElementById('leadCompany').value = lead? lead.company:'';
+  document.getElementById('leadContact').value = lead? lead.contact:'';
+  document.getElementById('leadPhone').value = lead? lead.phone:'';
+  document.getElementById('leadEmail').value = lead? lead.email:'';
+  document.getElementById('leadSector').value = lead? lead.sector:'Power';
+  document.getElementById('leadSource').value = lead? lead.source:'Referral';
+  document.getElementById('leadProduct').value = lead? lead.product:'';
+  document.getElementById('leadStatus').value = lead? lead.status:'New';
+  document.getElementById('leadNotes').value = lead? lead.notes:'';
+  document.getElementById('leadDelete').style.display = lead? 'inline-block':'none';
+  leadModal.classList.add('show');
+}
+document.getElementById('leadSave').addEventListener('click',()=>{
+  const id=document.getElementById('leadId').value;
+  const company=document.getElementById('leadCompany').value.trim();
+  if(!company){ toast('Company name is required'); return; }
+  const obj={
+    id: id||uid(),
+    company, contact:document.getElementById('leadContact').value.trim(),
+    phone:document.getElementById('leadPhone').value.trim(),
+    email:document.getElementById('leadEmail').value.trim(),
+    sector:document.getElementById('leadSector').value,
+    source:document.getElementById('leadSource').value,
+    product:document.getElementById('leadProduct').value.trim(),
+    status:document.getElementById('leadStatus').value,
+    notes:document.getElementById('leadNotes').value.trim(),
+    created: id? DB.leads.find(l=>l.id===id).created : new Date().toISOString()
+  };
+  if(id){ DB.leads = DB.leads.map(l=>l.id===id?obj:l); } else { DB.leads.push(obj); }
+  leadModal.classList.remove('show'); saveData(); toast('Lead saved');
+});
+document.getElementById('leadDelete').addEventListener('click',()=>{
+  const id=document.getElementById('leadId').value;
+  DB.leads = DB.leads.filter(l=>l.id!==id);
+  leadModal.classList.remove('show'); saveData(); toast('Lead deleted');
+});
+
+function renderLeads(){
+  const search=(document.getElementById('leadSearch').value||'').toLowerCase();
+  const sectorF=document.getElementById('leadSectorFilter').value;
+  let rows=DB.leads.filter(l=>{
+    const hay=(l.company+' '+l.contact+' '+l.sector+' '+l.product).toLowerCase();
+    return hay.includes(search) && (!sectorF || l.sector===sectorF);
+  }).sort((a,b)=> (b.created||'').localeCompare(a.created||''));
+  document.getElementById('leadCountTop').textContent = DB.leads.length;
+  const tbody=document.getElementById('leadsTbody'); tbody.innerHTML='';
+  document.getElementById('leadsEmpty').style.display = rows.length? 'none':'block';
+  rows.forEach(l=>{
+    const statusClass = {New:'new',Contacted:'qualified',Qualified:'tech','Not Interested':'lost'}[l.status]||'new';
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td>${esc(l.company)}</td><td>${esc(l.contact||'—')}</td><td>${esc(l.sector)}</td>
+      <td>${esc(l.product||'—')}</td><td>${esc(l.source)}</td>
+      <td><span class="badge ${statusClass}">${esc(l.status)}</span></td>
+      <td class="rowbtns"><button class="btn small" data-edit="${l.id}">Edit</button></td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{
+    openLeadModal(DB.leads.find(l=>l.id===b.dataset.edit));
+  }));
+}
+document.getElementById('leadSearch').addEventListener('input',render);
+document.getElementById('leadSectorFilter').addEventListener('change',render);
+
+/* ---------- PIPELINE ---------- */
+const STAGES = ["New Inquiry","Qualified","Technical Discussion","Quotation Sent","Negotiation","PO Received","Lost"];
+const dealModal=document.getElementById('dealModal');
+document.getElementById('addDealBtn').addEventListener('click',()=>openDealModal());
+document.getElementById('dealCancel').addEventListener('click',()=>dealModal.classList.remove('show'));
+function openDealModal(deal,stage){
+  document.getElementById('dealModalTitle').textContent = deal? 'Edit Deal':'New Deal';
+  document.getElementById('dealId').value = deal? deal.id:'';
+  document.getElementById('dealCompany').value = deal? deal.company:'';
+  document.getElementById('dealContact').value = deal? deal.contact:'';
+  document.getElementById('dealValue').value = deal? deal.value:'';
+  document.getElementById('dealCost').value = deal? (deal.cost||''):'';
+  document.getElementById('dealStage').value = deal? deal.stage : (stage||'New Inquiry');
+  document.getElementById('dealProduct').value = deal? deal.product:'';
+  document.getElementById('dealClose').value = deal? deal.close:'';
+  document.getElementById('dealNotes').value = deal? deal.notes:'';
+  document.getElementById('dealDelete').style.display = deal? 'inline-block':'none';
+  dealModal.classList.add('show');
+}
+document.getElementById('dealSave').addEventListener('click',()=>{
+  const id=document.getElementById('dealId').value;
+  const company=document.getElementById('dealCompany').value.trim();
+  if(!company){ toast('Company name is required'); return; }
+  const obj={
+    id:id||uid(), company, contact:document.getElementById('dealContact').value.trim(),
+    value:Number(document.getElementById('dealValue').value)||0,
+    cost:Number(document.getElementById('dealCost').value)||0,
+    stage:document.getElementById('dealStage').value,
+    product:document.getElementById('dealProduct').value.trim(),
+    close:document.getElementById('dealClose').value,
+    notes:document.getElementById('dealNotes').value.trim(),
+    created: id? DB.deals.find(d=>d.id===id).created : new Date().toISOString()
+  };
+  if(id){ DB.deals = DB.deals.map(d=>d.id===id?obj:d); } else { DB.deals.push(obj); }
+  dealModal.classList.remove('show'); saveData(); toast('Deal saved');
+});
+document.getElementById('dealDelete').addEventListener('click',()=>{
+  const id=document.getElementById('dealId').value;
+  DB.deals = DB.deals.filter(d=>d.id!==id);
+  dealModal.classList.remove('show'); saveData(); toast('Deal deleted');
+});
+
+function renderPipeline(){
+  const board=document.getElementById('board'); board.innerHTML='';
+  let total=0;
+  STAGES.forEach(stage=>{
+    const items = DB.deals.filter(d=>d.stage===stage);
+    if(stage!=='Lost' && stage!=='PO Received') total += items.reduce((s,d)=>s+d.value,0);
+    const col=document.createElement('div'); col.className='col';
+    col.innerHTML = `<div class="col-head"><span>${stage}</span><span class="count">${items.length}</span></div>
+      <div class="col-body" data-stage="${stage}"></div>`;
+    board.appendChild(col);
+    const body=col.querySelector('.col-body');
+    body.addEventListener('dragover',e=>{e.preventDefault(); body.classList.add('dragover');});
+    body.addEventListener('dragleave',()=>body.classList.remove('dragover'));
+    body.addEventListener('drop',e=>{
+      e.preventDefault(); body.classList.remove('dragover');
+      const id=e.dataTransfer.getData('text/plain');
+      DB.deals = DB.deals.map(d=> d.id===id? {...d, stage}: d);
+      saveData();
+    });
+    items.forEach(d=>{
+      const card=document.createElement('div'); card.className='card'; card.draggable=true;
+      card.innerHTML = `<div class="co">${esc(d.company)}</div>
+        <div class="meta">${esc(d.product||'—')}${d.close? ' · '+d.close:''}</div>
+        <div class="val">${inr(d.value)}</div>`;
+      card.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain', d.id); card.classList.add('dragging'); });
+      card.addEventListener('dragend',()=>card.classList.remove('dragging'));
+      card.addEventListener('click',()=>openDealModal(d));
+      body.appendChild(card);
+    });
+  });
+  document.getElementById('pipelineTotalTop').textContent = inr(total);
+}
+
+/* ---------- SUPPLY ---------- */
+const supplyModal=document.getElementById('supplyModal');
+document.getElementById('addSupplyBtn').addEventListener('click',()=>openSupplyModal());
+document.getElementById('supplyCancel').addEventListener('click',()=>supplyModal.classList.remove('show'));
+function openSupplyModal(item){
+  document.getElementById('supplyModalTitle').textContent = item? 'Edit Item':'New Inventory Item';
+  document.getElementById('supplyId').value = item? item.id:'';
+  document.getElementById('supplyName').value = item? item.name:'';
+  document.getElementById('supplySupplier').value = item? item.supplier:'';
+  document.getElementById('supplyStock').value = item? item.stock:'';
+  document.getElementById('supplyReorder').value = item? item.reorder:'';
+  document.getElementById('supplyCost').value = item? item.cost:'';
+  document.getElementById('supplyNotes').value = item? item.notes:'';
+  document.getElementById('supplyDelete').style.display = item? 'inline-block':'none';
+  supplyModal.classList.add('show');
+}
+document.getElementById('supplySave').addEventListener('click',()=>{
+  const id=document.getElementById('supplyId').value;
+  const name=document.getElementById('supplyName').value.trim();
+  if(!name){ toast('Product name is required'); return; }
+  const obj={
+    id:id||uid(), name, supplier:document.getElementById('supplySupplier').value.trim(),
+    stock:Number(document.getElementById('supplyStock').value)||0,
+    reorder:Number(document.getElementById('supplyReorder').value)||0,
+    cost:Number(document.getElementById('supplyCost').value)||0,
+    notes:document.getElementById('supplyNotes').value.trim()
+  };
+  if(id){ DB.supply = DB.supply.map(s=>s.id===id?obj:s); } else { DB.supply.push(obj); }
+  supplyModal.classList.remove('show'); saveData(); toast('Inventory item saved');
+});
+document.getElementById('supplyDelete').addEventListener('click',()=>{
+  const id=document.getElementById('supplyId').value;
+  DB.supply = DB.supply.filter(s=>s.id!==id);
+  supplyModal.classList.remove('show'); saveData(); toast('Item deleted');
+});
+
+function renderSupply(){
+  const search=(document.getElementById('supplySearch').value||'').toLowerCase();
+  let rows = DB.supply.filter(s=>(s.name+' '+s.supplier).toLowerCase().includes(search));
+  document.getElementById('skuCountTop').textContent = DB.supply.length;
+  const tbody=document.getElementById('supplyTbody'); tbody.innerHTML='';
+  document.getElementById('supplyEmpty').style.display = rows.length? 'none':'block';
+  rows.forEach(s=>{
+    const low = s.stock <= s.reorder;
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td>${esc(s.name)}</td><td>${esc(s.supplier||'—')}</td>
+      <td class="num">${s.stock}</td><td class="num">${s.reorder}</td><td class="num">${inr(s.cost)}</td>
+      <td><span class="badge ${low?'low':'ok'}">${low?'Reorder Now':'OK'}</span></td>
+      <td class="rowbtns"><button class="btn small" data-edit="${s.id}">Edit</button></td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{
+    openSupplyModal(DB.supply.find(s=>s.id===b.dataset.edit));
+  }));
+}
+document.getElementById('supplySearch').addEventListener('input',render);
+
+/* ---------- FINANCE: MARGINS ---------- */
+function renderMargins(){
+  const tbody=document.getElementById('marginTbody'); tbody.innerHTML='';
+  const rows = DB.deals.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||''));
+  document.getElementById('marginEmpty').style.display = rows.length? 'none':'block';
+  let totalMargin=0;
+  rows.forEach(d=>{
+    const cost = d.cost||0;
+    const margin = d.value - cost;
+    const pct = d.value? Math.round((margin/d.value)*1000)/10 : 0;
+    if(d.stage!=='Lost') totalMargin += margin;
+    const stageClass = {
+      'New Inquiry':'new','Qualified':'qualified','Technical Discussion':'tech',
+      'Quotation Sent':'quote','Negotiation':'negotiation','PO Received':'won','Lost':'lost'
+    }[d.stage]||'new';
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td>${esc(d.company)}</td><td><span class="badge ${stageClass}">${esc(d.stage)}</span></td>
+      <td class="num">${inr(d.value)}</td><td class="num">${inr(cost)}</td>
+      <td class="num" style="color:${margin<0?'var(--red)':'var(--teal)'}">${inr(margin)}</td>
+      <td class="num">${pct}%</td>
+      <td class="rowbtns"><button class="btn small" data-edit="${d.id}">Edit Cost</button></td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{
+    openDealModal(DB.deals.find(d=>d.id===b.dataset.edit));
+  }));
+  document.getElementById('marginTotalTop').textContent = inr(totalMargin);
+  return totalMargin;
+}
+
+/* ---------- FINANCE: EXPENSES ---------- */
+const expenseModal=document.getElementById('expenseModal');
+document.getElementById('addExpenseBtn').addEventListener('click',()=>openExpenseModal());
+document.getElementById('expenseCancel').addEventListener('click',()=>expenseModal.classList.remove('show'));
+function populateExpenseDealOptions(selected){
+  const sel=document.getElementById('expenseDeal');
+  sel.innerHTML = '<option value="">— none —</option>' +
+    DB.deals.map(d=>`<option value="${d.id}" ${d.id===selected?'selected':''}>${esc(d.company)} — ${esc(d.product||'')}</option>`).join('');
+}
+function openExpenseModal(exp){
+  document.getElementById('expenseModalTitle').textContent = exp? 'Edit Expense':'New Expense';
+  document.getElementById('expenseId').value = exp? exp.id:'';
+  document.getElementById('expenseDate').value = exp? exp.date : new Date().toISOString().slice(0,10);
+  document.getElementById('expenseCategory').value = exp? exp.category:'Travel';
+  document.getElementById('expenseDesc').value = exp? exp.desc:'';
+  document.getElementById('expenseFrom').value = exp? exp.from:'';
+  document.getElementById('expenseTo').value = exp? exp.to:'';
+  document.getElementById('expenseMode').value = exp? (exp.mode||''):'';
+  document.getElementById('expenseAmount').value = exp? exp.amount:'';
+  populateExpenseDealOptions(exp? exp.dealId:'');
+  document.getElementById('expensePerson').value = exp? exp.person:'';
+  document.getElementById('expenseNotes').value = exp? exp.notes:'';
+  document.getElementById('expenseDelete').style.display = exp? 'inline-block':'none';
+  expenseModal.classList.add('show');
+}
+document.getElementById('expenseSave').addEventListener('click',()=>{
+  const id=document.getElementById('expenseId').value;
+  const amount=Number(document.getElementById('expenseAmount').value)||0;
+  const desc=document.getElementById('expenseDesc').value.trim();
+  if(!desc){ toast('Description is required'); return; }
+  const obj={
+    id:id||uid(),
+    date:document.getElementById('expenseDate').value,
+    category:document.getElementById('expenseCategory').value,
+    desc, amount,
+    from:document.getElementById('expenseFrom').value.trim(),
+    to:document.getElementById('expenseTo').value.trim(),
+    mode:document.getElementById('expenseMode').value,
+    dealId:document.getElementById('expenseDeal').value,
+    person:document.getElementById('expensePerson').value.trim(),
+    notes:document.getElementById('expenseNotes').value.trim()
+  };
+  if(id){ DB.expenses = DB.expenses.map(x=>x.id===id?obj:x); } else { DB.expenses.push(obj); }
+  expenseModal.classList.remove('show'); saveData(); toast('Expense saved');
+});
+document.getElementById('expenseDelete').addEventListener('click',()=>{
+  const id=document.getElementById('expenseId').value;
+  DB.expenses = DB.expenses.filter(x=>x.id!==id);
+  expenseModal.classList.remove('show'); saveData(); toast('Expense deleted');
+});
+
+function renderExpenses(){
+  const search=(document.getElementById('expenseSearch').value||'').toLowerCase();
+  const catF=document.getElementById('expenseCategoryFilter').value;
+  let rows = DB.expenses.filter(x=>{
+    const dealName = (DB.deals.find(d=>d.id===x.dealId)||{}).company||'';
+    const hay=(x.desc+' '+x.person+' '+dealName+' '+x.from+' '+x.to).toLowerCase();
+    return hay.includes(search) && (!catF || x.category===catF);
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const tbody=document.getElementById('expenseTbody'); tbody.innerHTML='';
+  document.getElementById('expenseEmpty').style.display = rows.length? 'none':'block';
+  let total=0;
+  rows.forEach(x=>{
+    total += x.amount;
+    const dealName = (DB.deals.find(d=>d.id===x.dealId)||{}).company||'—';
+    const route = (x.from||x.to) ? `${esc(x.from||'—')} → ${esc(x.to||'—')}${x.mode? ' ('+esc(x.mode)+')':''}` : '—';
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td class="num">${esc(x.date||'—')}</td><td><span class="badge tech">${esc(x.category)}</span></td>
+      <td>${esc(x.desc)}</td><td style="font-family:var(--mono); font-size:11.5px;">${route}</td>
+      <td>${esc(dealName)}</td><td>${esc(x.person||'—')}</td>
+      <td class="num">${inr(x.amount)}</td>
+      <td class="rowbtns"><button class="btn small" data-edit="${x.id}">Edit</button></td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{
+    openExpenseModal(DB.expenses.find(x=>x.id===b.dataset.edit));
+  }));
+  document.getElementById('expenseTotalTop').textContent = inr(total);
+  return total;
+}
+document.getElementById('expenseSearch').addEventListener('input',render);
+document.getElementById('expenseCategoryFilter').addEventListener('change',render);
+
+function renderFinance(){
+  renderMargins();
+  renderExpenses();
+}
+
+/* ---------- INVOICES ---------- */
+const invoiceModal=document.getElementById('invoiceModal');
+document.getElementById('addInvoiceBtn').addEventListener('click',()=>openInvoiceModal());
+document.getElementById('invoiceCancel').addEventListener('click',()=>invoiceModal.classList.remove('show'));
+function nextInvoiceNumber(){
+  const n = DB.invoices.length + 1;
+  return 'INV-' + String(n).padStart(4,'0');
+}
+function populateInvoiceDealOptions(selected){
+  const sel=document.getElementById('invoiceDeal');
+  sel.innerHTML = '<option value="">— none —</option>' +
+    DB.deals.map(d=>`<option value="${d.id}" ${d.id===selected?'selected':''}>${esc(d.company)} — ${esc(d.product||'')}</option>`).join('');
+}
+document.getElementById('invoiceDeal').addEventListener('change', e=>{
+  const deal = DB.deals.find(d=>d.id===e.target.value);
+  if(deal){
+    document.getElementById('invoiceCompany').value = deal.company;
+    if(!document.getElementById('invoiceAmount').value) document.getElementById('invoiceAmount').value = deal.value;
+  }
+});
+function openInvoiceModal(inv){
+  document.getElementById('invoiceModalTitle').textContent = inv? 'Edit Invoice':'New Invoice';
+  document.getElementById('invoiceId').value = inv? inv.id:'';
+  document.getElementById('invoiceNumber').value = inv? inv.number : nextInvoiceNumber();
+  populateInvoiceDealOptions(inv? inv.dealId:'');
+  document.getElementById('invoiceCompany').value = inv? inv.company:'';
+  document.getElementById('invoiceDate').value = inv? inv.date : new Date().toISOString().slice(0,10);
+  document.getElementById('invoiceDue').value = inv? inv.due:'';
+  document.getElementById('invoiceAmount').value = inv? inv.amount:'';
+  document.getElementById('invoiceStatus').value = inv? inv.status:'Draft';
+  document.getElementById('invoicePaidDate').value = inv? (inv.paidDate||''):'';
+  document.getElementById('invoiceNotes').value = inv? inv.notes:'';
+  document.getElementById('invoiceDelete').style.display = inv? 'inline-block':'none';
+  invoiceModal.classList.add('show');
+}
+document.getElementById('invoiceSave').addEventListener('click',()=>{
+  const id=document.getElementById('invoiceId').value;
+  const company=document.getElementById('invoiceCompany').value.trim();
+  const number=document.getElementById('invoiceNumber').value.trim();
+  if(!company || !number){ toast('Invoice number and company are required'); return; }
+  const obj={
+    id:id||uid(), number, company,
+    dealId:document.getElementById('invoiceDeal').value,
+    date:document.getElementById('invoiceDate').value,
+    due:document.getElementById('invoiceDue').value,
+    amount:Number(document.getElementById('invoiceAmount').value)||0,
+    status:document.getElementById('invoiceStatus').value,
+    paidDate:document.getElementById('invoicePaidDate').value,
+    notes:document.getElementById('invoiceNotes').value.trim()
+  };
+  if(id){ DB.invoices = DB.invoices.map(x=>x.id===id?obj:x); } else { DB.invoices.push(obj); }
+  invoiceModal.classList.remove('show'); saveData(); toast('Invoice saved');
+});
+document.getElementById('invoiceDelete').addEventListener('click',()=>{
+  const id=document.getElementById('invoiceId').value;
+  DB.invoices = DB.invoices.filter(x=>x.id!==id);
+  invoiceModal.classList.remove('show'); saveData(); toast('Invoice deleted');
+});
+
+function renderInvoices(){
+  const search=(document.getElementById('invoiceSearch').value||'').toLowerCase();
+  const statusF=document.getElementById('invoiceStatusFilter').value;
+  const today = new Date().toISOString().slice(0,10);
+  let rows = DB.invoices.filter(x=>{
+    const hay=(x.number+' '+x.company).toLowerCase();
+    return hay.includes(search) && (!statusF || x.status===statusF);
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const tbody=document.getElementById('invoiceTbody'); tbody.innerHTML='';
+  document.getElementById('invoiceEmpty').style.display = rows.length? 'none':'block';
+  let outstanding=0;
+  rows.forEach(x=>{
+    const effectiveOverdue = (x.status==='Sent' && x.due && x.due<today);
+    if(x.status==='Sent' || effectiveOverdue) outstanding += x.amount;
+    const statusClass = {Draft:'lost', Sent:'quote', Paid:'won', Overdue:'negotiation', Cancelled:'lost'}[effectiveOverdue?'Overdue':x.status]||'new';
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td class="num">${esc(x.number)}</td><td>${esc(x.company)}</td>
+      <td class="num">${esc(x.date||'—')}</td><td class="num">${esc(x.due||'—')}</td>
+      <td class="num">${inr(x.amount)}</td>
+      <td><span class="badge ${statusClass}">${effectiveOverdue?'Overdue':esc(x.status)}</span></td>
+      <td class="rowbtns"><button class="btn small" data-edit="${x.id}">Edit</button></td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{
+    openInvoiceModal(DB.invoices.find(x=>x.id===b.dataset.edit));
+  }));
+  document.getElementById('invoiceOutstandingTop').textContent = inr(outstanding);
+}
+document.getElementById('invoiceSearch').addEventListener('input',render);
+document.getElementById('invoiceStatusFilter').addEventListener('change',render);
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard(){
+  const openDeals = DB.deals.filter(d=>d.stage!=='Lost' && d.stage!=='PO Received');
+  const openValue = openDeals.reduce((s,d)=>s+d.value,0);
+  const won = DB.deals.filter(d=>d.stage==='PO Received');
+  const wonValue = won.reduce((s,d)=>s+d.value,0);
+  const lowStock = DB.supply.filter(s=>s.stock<=s.reorder);
+  const totalMargin = DB.deals.filter(d=>d.stage!=='Lost').reduce((s,d)=>s+((d.value)-(d.cost||0)),0);
+  const totalExpenses = DB.expenses.reduce((s,x)=>s+x.amount,0);
+  const travelExpenses = DB.expenses.filter(x=>x.category==='Travel'||x.category==='Site Visit').reduce((s,x)=>s+x.amount,0);
+
+  const paidInvoices = DB.invoices.filter(x=>x.status==='Paid');
+  const revenueRecognized = paidInvoices.reduce((s,x)=>s+x.amount,0);
+  const cogsOnPaid = paidInvoices.reduce((s,x)=>{
+    const deal = DB.deals.find(d=>d.id===x.dealId);
+    return s + (deal? (deal.cost||0) : 0);
+  },0);
+  const netPL = revenueRecognized - cogsOnPaid - totalExpenses;
+
+  const gauges = [
+    {label:'Total Leads', value: DB.leads.length, note: DB.leads.filter(l=>l.status==='New').length+' new', cls:'ok'},
+    {label:'Open Deals', value: openDeals.length, note: inr(openValue)+' in pipeline', cls:'ok'},
+    {label:'Won (PO Received)', value: won.length, note: inr(wonValue)+' total', cls:'ok'},
+    {label:'Inventory SKUs', value: DB.supply.length, note: lowStock.length? lowStock.length+' below reorder level':'stock levels healthy', cls: lowStock.length? 'low':'ok'},
+    {label:'Net Margin (open+won)', value: inr(totalMargin), note: 'across '+DB.deals.filter(d=>d.stage!=='Lost').length+' deals', cls:'ok'},
+    {label:'Total Expenses', value: inr(totalExpenses), note: inr(travelExpenses)+' travel &amp; site visit', cls:'ok'},
+    {label:'Net Profit / Loss', value: inr(netPL), note: 'revenue '+inr(revenueRecognized)+' minus cost &amp; expenses', cls: netPL<0? 'low':'ok'}
+  ];
+  const row=document.getElementById('gaugeRow'); row.innerHTML='';
+  gauges.forEach(g=>{
+    const div=document.createElement('div'); div.className='gauge '+(g.cls==='low'?'low':'ok');
+    div.innerHTML = `<div class="label">${g.label}</div><div class="value">${g.value}</div>
+      <div class="note ${g.cls==='low'?'warn':''}">${g.note}</div>`;
+    row.appendChild(div);
+  });
+
+  const stageBars=document.getElementById('stageBars'); stageBars.innerHTML='';
+  const maxVal = Math.max(1, ...STAGES.map(st=> DB.deals.filter(d=>d.stage===st).reduce((s,d)=>s+d.value,0)));
+  STAGES.forEach(st=>{
+    const val = DB.deals.filter(d=>d.stage===st).reduce((s,d)=>s+d.value,0);
+    const pct = Math.round((val/maxVal)*100);
+    const wrap=document.createElement('div'); wrap.style.marginBottom='10px';
+    wrap.innerHTML = `<div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; color:var(--muted); margin-bottom:3px;">
+        <span>${st}</span><span>${inr(val)}</span></div>
+      <div style="background:#1D2228; border:1px solid var(--border); border-radius:2px; height:8px;">
+        <div style="width:${pct}%; background:${st==='Lost'?'var(--red)':'var(--amber)'}; height:100%; border-radius:2px;"></div></div>`;
+    stageBars.appendChild(wrap);
+  });
+
+  const plList=document.getElementById('plBreakdown');
+  const plRow = (label,val,strong,neg)=>`<div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:13px; ${strong?'font-family:var(--disp); font-size:14px; margin-top:2px; border-top:1px dashed var(--border); border-bottom:none; padding-top:10px;':''}">
+      <span>${label}</span><span class="num" style="color:${neg? 'var(--red)': (strong? (val<0?'var(--red)':'var(--teal)'):'var(--text)')};">${val<0 && !strong? '−':''}${inr(Math.abs(val))}</span></div>`;
+  plList.innerHTML =
+    plRow('Revenue recognized (Paid invoices)', revenueRecognized) +
+    plRow('Less: Cost of goods (linked deal costs)', -cogsOnPaid, false, true) +
+    plRow('Less: Total expenses (incl. travel)', -totalExpenses, false, true) +
+    plRow('Net Profit / Loss', netPL, true);
+  if(paidInvoices.length===0){
+    plList.innerHTML += '<div style="font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:8px;">No invoices marked Paid yet — P&amp;L will populate as invoices are settled.</div>';
+  }
+
+  const lowList=document.getElementById('lowStockList');
+  if(lowStock.length===0){
+    lowList.innerHTML = '<div class="empty">No items below reorder level.</div>';
+  }else{
+    lowList.innerHTML = lowStock.map(s=>`<div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:13px;">
+      <span>${esc(s.name)} <span style="color:var(--muted); font-family:var(--mono); font-size:11px;">(${esc(s.supplier||'no supplier set')})</span></span>
+      <span class="num" style="color:var(--red);">${s.stock} / reorder at ${s.reorder}</span></div>`).join('');
+  }
+}
+
+/* ---------- EXPORT / IMPORT ---------- */
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const blob = new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='unico-crm-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(url); toast('Backup downloaded');
+});
+document.getElementById('importFile').addEventListener('change',e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const parsed=JSON.parse(ev.target.result);
+      if(!parsed.leads || !parsed.deals || !parsed.supply) throw new Error('bad format');
+      DB=parsed; saveData(); toast('Data restored');
+    }catch(err){ toast('Could not read that file'); }
+  };
+  reader.readAsText(file);
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(confirm('This will permanently erase all leads, deals, and inventory on this device. Continue?')){
+    DB={leads:[],deals:[],supply:[]}; saveData(); toast('All data erased');
+  }
+});
+
+/* ---------- UTIL ---------- */
+function esc(s){ return (s||'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function render(){
+  renderDashboard();
+  renderLeads();
+  renderPipeline();
+  renderSupply();
+  renderFinance();
+  renderInvoices();
+}
+render();
+
+/* ---------- PWA: SERVICE WORKER REGISTRATION ---------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {
+      // Fails silently if opened as a local file:// page (service workers
+      // require http/https). The app still works fully, just without
+      // offline caching in that case.
+    });
+  });
+}
+</script>
+</body>
+</html>
